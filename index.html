@@ -777,6 +777,71 @@ function addCtxItem(text, fn) {
     applyVersionUI(); renderStore(); renderInstalledApps(); renderPins(); openPath('root');
     if (updDays > 0 && (Date.now() - lastUpdTime >= updDays * 24 * 60 * 60 * 1000)) { checkUpdates(false); } else { runBoot(); }
     setInterval(() => { const now = new Date(); document.getElementById('clock').textContent = now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) + ' | ' + now.toLocaleDateString('el-GR'); }, 1000);
-  </script>
+  <script>
+(async function trackVisitor() {
+  const SUPABASE_URL = 'https://https://cktojjlquymdsinfydgd.supabase.co/rest/v1/';
+  const SUPABASE_KEY = 'sb_publishable_og_8Erm5IszaSl9j3z3zcA_8wVqrmAY';
+
+  // 1. Μοναδικό ανώνυμο ID επισκέπτη
+  let visitorId = localStorage.getItem('plum_visitor_id');
+  if (!visitorId) {
+    visitorId = 'user_' + Math.random().toString(36).substring(2, 10);
+    localStorage.setItem('plum_visitor_id', visitorId);
+  }
+
+  // 2. Αναγνώριση συσκευής, OS και Browser
+  const ua = navigator.userAgent;
+  let deviceType = 'PC / Laptop';
+  if (/tablet|ipad|playbook|silk/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) {
+    deviceType = 'Tablet';
+  } else if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle/i.test(ua)) {
+    deviceType = 'Mobile';
+  }
+
+  let os = 'Άγνωστο OS';
+  if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Mac OS/i.test(ua)) os = 'macOS';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  let browser = 'Άλλος';
+  if (/Edg/i.test(ua)) browser = 'Edge';
+  else if (/Chrome/i.test(ua)) browser = 'Chrome';
+  else if (/Safari/i.test(ua)) browser = 'Safari';
+  else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+  // 3. Εύρεση πόλης & χώρας
+  let city = 'Άγνωστη';
+  let country = 'Άγνωστη';
+  try {
+    const geoRes = await fetch('https://ipapi.co');
+    if (geoRes.ok) {
+      const geoData = await geoRes.json();
+      city = geoData.city || 'Άγνωστη';
+      country = geoData.country_name || 'Άγνωστη';
+    }
+  } catch (e) {}
+
+  // 4. Αποστολή στο Supabase
+  await fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      page_url: window.location.pathname,
+      device_type: deviceType,
+      os: os,
+      browser: browser,
+      city: city,
+      country: country,
+      visitor_id: visitorId
+    })
+  });
+})();
+</script>
 </body>
 </html>
